@@ -431,8 +431,12 @@
 
     .attending-overview-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .attending-overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (max-width: 900px) {
@@ -525,6 +529,22 @@
       border-radius: 999px;
       background: var(--gold-gradient);
       transition: width 0.25s ease;
+    }
+
+    .submitted-card { min-width: 0; }
+    .submitted-card .counter-card-top { align-items: flex-start; }
+    .submitted-card .counter-sub-total { line-height: 1.35; }
+    .submitted-size-row { display:flex; gap:4px 8px; flex-wrap:wrap; font-size:.73rem; color:var(--text-secondary); }
+    .submitted-link { font-size:.76rem; font-weight:800; color:var(--gold-700); text-decoration:underline; }
+    .roster-size-filter { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--text-secondary); font-size:.78rem; font-weight:700; }
+    .roster-size-filter select { background:#fff; color:var(--text-primary); border:1px solid var(--border-strong); border-radius:8px; padding:6px 10px; font:inherit; }
+    .grad-name-group { display:flex; flex-direction:column; min-width:0; gap:2px; }
+    .grad-section-label { color:var(--text-secondary); font-size:.72rem; font-weight:600; }
+    .grad-name-group .grad-name { white-space:normal; overflow-wrap:anywhere; }
+    @media (max-width:480px) {
+      .grad-row-btn { flex-wrap:wrap; }
+      .grad-row-left { flex:1 1 100%; }
+      .grad-row-right { margin-left:44px; }
     }
 
     .card-panel {
@@ -1796,6 +1816,7 @@
           <div class="select-wrapper">
             <select id="sectionDropdown" class="section-select">
               <option value="">-- Choose a Section --</option>
+              <option value="All Sections">All Sections</option>
               <option value="Mariposa">Mariposa</option>
               <option value="Catleya">Catleya</option>
               <option value="Waling Waling">Waling Waling</option>
@@ -1834,10 +1855,11 @@
       </div>
       <h2>Welcome to the 50th Golden Reunion Directory</h2>
       <p>
-        Choose <strong>Mariposa</strong>, <strong>Catleya</strong>, or <strong>Waling Waling</strong> from the dropdown menu above to view your classmates and inspect or update T-shirt sizes and reunion attendance.
+        Choose <strong>All Sections</strong>, <strong>Mariposa</strong>, <strong>Catleya</strong>, or <strong>Waling Waling</strong> from the dropdown menu above to view your classmates and inspect or update T-shirt sizes and reunion attendance.
       </p>
       <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-        <button type="button" class="btn btn-primary" data-hero-section="Mariposa">Open Mariposa Roster</button>
+        <button type="button" class="btn btn-primary" data-hero-section="All Sections">Open All Sections</button>
+        <button type="button" class="btn btn-gold-soft" data-hero-section="Mariposa">Open Mariposa Roster</button>
         <button type="button" class="btn btn-gold-soft" data-hero-section="Catleya">Open Catleya Roster</button>
         <button type="button" class="btn btn-gold-soft" data-hero-section="Waling Waling">Open Waling Waling Roster</button>
       </div>
@@ -1871,13 +1893,21 @@
             <button type="button" class="filter-pill no-pill" data-status-filter="NO">NO</button>
             <button type="button" class="filter-pill" data-status-filter="†">&dagger;</button>
             <button type="button" class="filter-pill" data-status-filter="EDITED">Edited</button>
+            <button type="button" class="filter-pill" data-status-filter="NO_SIZED">NO + Size Submitted</button>
+          </div>
+          <div class="roster-size-filter">
+            <label for="rosterSizeFilter">T-Shirt Size:</label>
+            <select id="rosterSizeFilter">
+              <option value="ALL">All Sizes</option>
+              <option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>N/A</option>
+            </select>
           </div>
         </div>
 
         <div id="graduateListContainer" class="graduate-list-scroll"></div>
 
         <div id="listEmptyFilterState" class="list-empty-box hidden">
-          <p style="margin:0 0 10px;font-weight:700;color:var(--text-primary);">No matching classmates in this section</p>
+          <p style="margin:0 0 10px;font-weight:700;color:var(--text-primary);">No matching classmates</p>
           <button id="resetListFilterBtn" type="button" class="btn btn-gold-soft">Clear Filters</button>
         </div>
       </div>
@@ -2027,8 +2057,9 @@
 
       <div class="modal-body">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button id="tallyScopeYesBtn" type="button" class="btn btn-primary" data-tally-scope="YES">Attending Only (YES)</button>
+            <button id="tallyScopeNoSizedBtn" type="button" class="btn btn-outline" data-tally-scope="NO_SIZED">Not Attending + Size</button>
             <button id="tallyScopeAllBtn" type="button" class="btn btn-outline" data-tally-scope="ALL">All Active Graduates</button>
           </div>
           <span style="font-size:0.76rem;color:var(--text-secondary);">Includes 27 In Memoriam (&dagger;) count in table</span>
@@ -2110,6 +2141,8 @@
     const STORAGE_KEY = 'golden_reunion_confirmed_roster_v7';
     const SECTION_ORDER = ['Mariposa', 'Catleya', 'Waling Waling'];
     const TSHIRT_SIZES = ['S', 'M', 'L', 'XL', '2XL', 'N/A'];
+    const ALL_SECTIONS = 'All Sections';
+    const SUBMITTED_SIZES = TSHIRT_SIZES.filter(size => size !== 'N/A');
     const TALLY_COLUMNS = ['S', 'M', 'L', 'XL', '2XL', 'N/A', '†'];
 
     // =========================================================================
@@ -2155,6 +2188,7 @@
       selectedGraduateNo: null,
       searchQuery: '',
       statusFilter: 'ALL',
+      sizeFilter: 'ALL',
       tallyScope: 'YES',
       isUnlocked: false,
     };
@@ -2406,11 +2440,12 @@
     // =========================================================================
     // 6. STATE MUTATIONS
     // =========================================================================
-    function selectSection(sectionName) {
+    function selectSection(sectionName, statusFilter = 'ALL', sizeFilter = 'ALL') {
       state.selectedSection = sectionName || '';
       state.selectedGraduateNo = null;
       state.searchQuery = '';
-      state.statusFilter = 'ALL';
+      state.statusFilter = statusFilter;
+      state.sizeFilter = sizeFilter;
 
       const searchInput = document.getElementById('sectionSearchInput');
       if (searchInput) searchInput.value = '';
@@ -2458,8 +2493,16 @@
     // =========================================================================
     // 7. RENDERING PIPELINE
     // =========================================================================
+    function getSectionRecords(sectionName) {
+      return sectionName === ALL_SECTIONS ? state.graduates : state.graduates.filter(g => g.section === sectionName);
+    }
+
+    function isNonAttendingWithSize(g) {
+      return !hasCrossSymbol(g) && g.attending === 'NO' && SUBMITTED_SIZES.includes(g.size);
+    }
+
     function getSectionCounts(sectionName) {
-      const secRows = state.graduates.filter(g => g.section === sectionName);
+      const secRows = getSectionRecords(sectionName);
       const yesCount = secRows.filter(g => g.attending === 'YES').length;
       const totalCount = secRows.length;
       return { yesCount, totalCount };
@@ -2511,7 +2554,16 @@
         </div>
       `;
 
-      grid.innerHTML = sectionCardsHtml + totalCardHtml;
+      const submitted = state.graduates.filter(isNonAttendingWithSize);
+      const sizeCounts = SUBMITTED_SIZES.map(size => `<span>${size}: <strong>${submitted.filter(g => g.size === size).length}</strong></span>`).join('');
+      const submittedCard = `
+        <button type="button" class="attending-counter-card submitted-card ${state.statusFilter === 'NO_SIZED' && state.selectedSection ? 'active' : ''}" data-overview-submitted="true">
+          <div class="counter-card-top"><span class="sec-badge sec-mariposa">Not Attending — Sizes Submitted</span></div>
+          <div class="counter-card-main"><span class="counter-big-num">${submitted.length}</span><span class="counter-sub-total">Classmates</span></div>
+          <div class="submitted-size-row">${sizeCounts}</div>
+          <span class="submitted-link">View Classmate List</span>
+        </button>`;
+      grid.innerHTML = sectionCardsHtml + totalCardHtml + submittedCard;
     }
 
     function renderHeaderStats() {
@@ -2537,7 +2589,7 @@
       const dropdown = document.getElementById('sectionDropdown');
       dropdown.innerHTML = [
         `<option value="">-- Choose a Section --</option>`,
-        ...SECTION_ORDER.map(sec => {
+        ...[ALL_SECTIONS, ...SECTION_ORDER].map(sec => {
           const { yesCount, totalCount } = getSectionCounts(sec);
           return `<option value="${escapeHtml(sec)}">${escapeHtml(sec)} — ${yesCount} Attending (${totalCount} total)</option>`;
         })
@@ -2548,7 +2600,7 @@
       if (pillsContainer) {
         pillsContainer.innerHTML = [
           `<span class="quick-pills-label">Quick Select:</span>`,
-          ...SECTION_ORDER.map(sec => {
+          ...[ALL_SECTIONS, ...SECTION_ORDER].map(sec => {
             const { yesCount, totalCount } = getSectionCounts(sec);
             const isActive = sec === state.selectedSection;
             return `<button type="button" class="sec-quick-btn ${isActive ? 'active' : ''}" data-quick-section="${escapeHtml(sec)}">${escapeHtml(sec)} (${yesCount}/${totalCount})</button>`;
@@ -2564,7 +2616,7 @@
         return;
       }
 
-      const secGrads = state.graduates.filter(g => g.section === state.selectedSection);
+      const secGrads = getSectionRecords(state.selectedSection);
       const activeGrads = secGrads.filter(g => !hasCrossSymbol(g));
       const yesCount = secGrads.filter(g => g.attending === 'YES').length;
       const noCount = secGrads.filter(g => g.attending === 'NO').length;
@@ -2572,7 +2624,7 @@
 
       const secBadge = document.getElementById('summarySectionBadge');
       secBadge.textContent = state.selectedSection;
-      secBadge.className = getSectionBadgeClass(state.selectedSection);
+      secBadge.className = state.selectedSection === ALL_SECTIONS ? "sec-badge sec-mariposa" : getSectionBadgeClass(state.selectedSection);
 
       document.getElementById('summaryAttendancePills').innerHTML = `
         <span class="stat-chip">Total: ${secGrads.length}</span>
@@ -2593,7 +2645,9 @@
     function renderGraduateList() {
       if (!state.selectedSection) return;
 
-      document.getElementById('rosterPanelTitle').textContent = `${state.selectedSection} Roster`;
+      document.getElementById('rosterPanelTitle').textContent = state.statusFilter === 'NO_SIZED'
+        ? `Not Attending — Sizes Submitted (${state.selectedSection})` : `${state.selectedSection} Roster`;
+      document.getElementById('rosterSizeFilter').value = state.sizeFilter;
       document.getElementById('sectionSearchInput').placeholder = `Filter names in ${state.selectedSection}...`;
 
       document.querySelectorAll('.filter-pill').forEach(pill => {
@@ -2605,7 +2659,7 @@
         }
       });
 
-      const secGrads = state.graduates.filter(g => g.section === state.selectedSection);
+      const secGrads = getSectionRecords(state.selectedSection);
       const q = state.searchQuery.trim().toLowerCase();
 
       const filtered = secGrads.filter(g => {
@@ -2614,6 +2668,8 @@
           const matchNo = String(g.no) === q || `#${g.no}` === q;
           if (!matchName && !matchNo) return false;
         }
+        if (state.sizeFilter !== 'ALL' && g.size !== state.sizeFilter) return false;
+        if (state.statusFilter === 'NO_SIZED') return isNonAttendingWithSize(g);
         if (state.statusFilter === 'EDITED') return isRecordModified(g);
         if (state.statusFilter !== 'ALL') return g.attending === state.statusFilter;
         return true;
@@ -2643,7 +2699,10 @@
           <button type="button" class="grad-row-btn ${isSelected ? 'selected' : ''}" data-grad-no="${grad.no}">
             <div class="grad-row-left">
               <span class="grad-no">#${grad.no}</span>
-              <span class="grad-name">${escapeHtml(grad.name)}</span>
+              <span class="grad-name-group">
+                <span class="grad-name">${escapeHtml(grad.name)}</span>
+                ${state.selectedSection === ALL_SECTIONS ? `<span class="grad-section-label">${escapeHtml(grad.section)}</span>` : ''}
+              </span>
             </div>
             <div class="grad-row-right">
               ${modified ? '<span class="tag-edited">Edited</span>' : ''}
@@ -2756,7 +2815,12 @@
       const allBtn = document.getElementById('tallyScopeAllBtn');
       const subtitle = document.getElementById('tallyScopeSubtitle');
 
-      if (state.tallyScope === 'YES') {
+      const noBtn = document.getElementById('tallyScopeNoSizedBtn');
+      noBtn.className = state.tallyScope === 'NO_SIZED' ? 'btn btn-primary' : 'btn btn-outline';
+      if (state.tallyScope === 'NO_SIZED') {
+        yesBtn.className = allBtn.className = 'btn btn-outline';
+        subtitle.textContent = 'Showing non-attending classmates with submitted T-shirt sizes';
+      } else if (state.tallyScope === 'YES') {
         yesBtn.className = 'btn btn-primary';
         allBtn.className = 'btn btn-outline';
         subtitle.textContent = 'Showing counts for Attending (YES) graduates';
@@ -2767,6 +2831,7 @@
       }
 
       const pool = state.graduates.filter(g => {
+        if (state.tallyScope === 'NO_SIZED') return isNonAttendingWithSize(g);
         if (state.tallyScope === 'YES') return g.attending === 'YES';
         return true;
       });
@@ -2809,8 +2874,9 @@
         </tr>
       `;
 
-      const shirtCount = pool.filter(g => g.size !== '†').length;
+      const shirtCount = pool.filter(g => SUBMITTED_SIZES.includes(g.size) && !hasCrossSymbol(g)).length;
       document.getElementById('tallyTotalFooterText').textContent =
+        state.tallyScope === 'NO_SIZED' ? `Total Non-Attending Shirts: ${shirtCount}` :
         state.tallyScope === 'YES'
           ? `Total Attending Shirts: ${shirtCount}`
           : `Total Active Shirts: ${shirtCount} (${totalsByCol['†']} In Memoriam †)`;
@@ -2990,6 +3056,11 @@
 
       // Attending overview section cards
       document.getElementById('attendingOverviewGrid').addEventListener('click', e => {
+        if (e.target.closest('button[data-overview-submitted]')) {
+          selectSection(ALL_SECTIONS, 'NO_SIZED');
+          document.getElementById('sectionWorkspace').scrollIntoView({behavior:'smooth', block:'start'});
+          return;
+        }
         const cardBtn = e.target.closest('button[data-overview-section]');
         if (!cardBtn) return;
         selectSection(cardBtn.getAttribute('data-overview-section'));
@@ -2997,14 +3068,16 @@
 
       // Section dropdown
       document.getElementById('sectionDropdown').addEventListener('change', e => {
-        selectSection(e.target.value);
+        const keepSubmitted = state.statusFilter === 'NO_SIZED' && e.target.value;
+        selectSection(e.target.value, keepSubmitted ? 'NO_SIZED' : 'ALL', keepSubmitted ? state.sizeFilter : 'ALL');
       });
 
       // Quick-select pills
       document.getElementById('quickSelectPillsGroup').addEventListener('click', e => {
         const btn = e.target.closest('button[data-quick-section]');
         if (!btn) return;
-        selectSection(btn.getAttribute('data-quick-section'));
+        const keepSubmitted = state.statusFilter === 'NO_SIZED';
+        selectSection(btn.getAttribute('data-quick-section'), keepSubmitted ? 'NO_SIZED' : 'ALL', keepSubmitted ? state.sizeFilter : 'ALL');
       });
 
       // Hero buttons
@@ -3037,13 +3110,21 @@
       document.querySelectorAll('.filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           state.statusFilter = pill.getAttribute('data-status-filter') || 'ALL';
+          renderAttendingOverview();
           renderGraduateList();
         });
+      });
+
+      document.getElementById('rosterSizeFilter').addEventListener('change', e => {
+        state.sizeFilter = e.target.value;
+        renderGraduateList();
       });
 
       document.getElementById('resetListFilterBtn').addEventListener('click', () => {
         state.searchQuery = '';
         state.statusFilter = 'ALL';
+        state.sizeFilter = 'ALL';
+        renderAttendingOverview();
         document.getElementById('sectionSearchInput').value = '';
         document.getElementById('clearSectionSearchBtn').classList.add('hidden');
         renderGraduateList();
@@ -3088,6 +3169,10 @@
 
       document.getElementById('tallyScopeYesBtn').addEventListener('click', () => {
         state.tallyScope = 'YES';
+        renderTallyModal();
+      });
+      document.getElementById('tallyScopeNoSizedBtn').addEventListener('click', () => {
+        state.tallyScope = 'NO_SIZED';
         renderTallyModal();
       });
       document.getElementById('tallyScopeAllBtn').addEventListener('click', () => {
