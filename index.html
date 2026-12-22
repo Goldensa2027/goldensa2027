@@ -1744,17 +1744,11 @@
       <div class="header-actions">
         <span id="cloudSyncPill" class="sync-status-pill setup" title="Firebase Realtime Database sync status">
           <span class="sync-dot"></span>
-          <span id="cloudSyncText">Setup Cloud URL</span>
+          <span id="cloudSyncText">Connecting to cloud…</span>
         </span>
 
-        <button id="openCloudConfigBtn" type="button" class="btn btn-outline" title="Configure Firebase Realtime Database URL for multi-device sync">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-          </svg>
-          <span>Configure Cloud</span>
-        </button>
 
-        <button id="pinLockToggleBtn" type="button" class="btn-lock-pill locked" title="Unlock editing with Committee PIN">
+        <button id="pinLockToggleBtn" type="button" class="btn-lock-pill locked" title="Administrator sign-in">
           <svg id="pinLockIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
@@ -1789,27 +1783,6 @@
 
   <!-- Main Workspace -->
   <main class="main-wrap">
-    <!-- Cloud Setup Banner (Visible when Firebase URL is not yet configured) -->
-    <section id="cloudSetupBanner" class="cloud-setup-banner">
-      <div class="cloud-setup-banner-left">
-        <div class="cloud-setup-icon" aria-hidden="true">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-          </svg>
-        </div>
-        <div>
-          <h3>Enable Real-Time Cloud Sync for Friends on GitHub Pages</h3>
-          <p>
-            Currently saving locally in this browser. Connect your free <strong>Firebase Realtime Database URL</strong> so changes made with PIN <strong>2727</strong> automatically sync across all friends' phones and computers.
-          </p>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button id="bannerConfigureCloudBtn" type="button" class="btn btn-primary">Connect Firebase URL</button>
-        <button id="dismissCloudBannerBtn" type="button" class="btn btn-outline">Dismiss</button>
-      </div>
-    </section>
-
     <!-- Live Attending Counter by Section -->
     <section aria-label="Attending by Section">
       <div id="attendingOverviewGrid" class="attending-overview-grid"></div>
@@ -1976,8 +1949,8 @@
             <div id="detailInteractiveControls" style="display:flex;flex-direction:column;gap:20px;">
               <!-- View-only unlock callout when locked -->
               <div id="detailLockedNotice" class="controls-locked-banner">
-                <p><strong>View-Only Mode:</strong> Enter the 4-digit Reunion PIN (<strong>2727</strong>) to edit Attendance or T-Shirt Size.</p>
-                <button id="detailUnlockBtn" type="button" class="btn btn-primary">Unlock with PIN</button>
+                <p><strong>View-Only Mode:</strong> Administrator sign-in is required to edit attendance or T-shirt sizes.</p>
+                <button id="detailUnlockBtn" type="button" class="btn btn-primary">Administrator sign-in</button>
               </div>
 
               <div class="control-section">
@@ -2001,7 +1974,7 @@
           <div class="detail-footer">
             <span id="detailSyncFooterText" class="autosave-indicator">
               <span class="autosave-dot"></span>
-              <span>Changes save locally &amp; sync automatically when Cloud URL is set</span>
+              <span>Confirmed changes synchronize automatically across devices</span>
             </span>
             <div style="display:flex;align-items:center;gap:8px;">
               <button id="undoGraduateBtn" type="button" class="btn btn-amber-soft" disabled>Undo</button>
@@ -2014,100 +1987,25 @@
     </section>
   </main>
 
-  <!-- Cloud Database Configuration Modal -->
-  <div id="cloudConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloudConfigTitle">
-    <div class="modal-box modal-md animate-pop">
-      <div class="modal-header">
-        <div>
-          <span class="jubilee-kicker">GitHub Pages + Firebase Sync</span>
-          <h3 id="cloudConfigTitle">Configure Firebase Realtime Database</h3>
-        </div>
-        <button id="closeCloudConfigBtn" type="button" class="icon-close-btn" title="Close">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="cloud-steps-box">
-          <strong style="color:var(--text-primary);">How to enable automatic cloud sync for all friends:</strong>
-          <ol>
-            <li>Open <strong>console.firebase.google.com</strong>, create a free project, and go to <strong>Build &rarr; Realtime Database &rarr; Create Database</strong> (choose <strong>Test mode</strong>).</li>
-            <li>Copy your Database URL (e.g., <code>https://your-project-default-rtdb.firebaseio.com</code>) and paste it below.</li>
-            <li>For permanent setup on GitHub Pages, you can also paste this URL into <code>DEFAULT_FIREBASE_URL</code> near the top of the <code>&lt;script&gt;</code> in <code>index.html</code>, or click <strong>Copy Link</strong> after saving to share a pre-connected link!</li>
-          </ol>
-        </div>
-
-        <div>
-          <label for="firebaseUrlInput" class="field-label">Firebase Realtime Database URL</label>
-          <input
-            id="firebaseUrlInput"
-            type="url"
-            class="url-input"
-            placeholder="https://your-project-id-default-rtdb.firebaseio.com"
-          />
-          <p id="cloudConfigStatusMsg" style="margin:6px 0 0;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">
-            Leave empty to use local browser storage only.
-          </p>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="clearFirebaseUrlBtn" type="button" class="btn btn-rose-soft">Disconnect Cloud</button>
-        <div style="display:flex;gap:8px;">
-          <button id="cancelCloudConfigBtn" type="button" class="btn btn-outline">Cancel</button>
-          <button id="saveFirebaseUrlBtn" type="button" class="btn btn-primary">Save &amp; Sync Now</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PIN 2727 Unlock Modal -->
+  <!-- Secure administrator sign-in -->
   <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
-    <div id="pinModalBox" class="modal-box modal-sm animate-pop">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-        <div>
-          <span class="jubilee-kicker">Reunion Committee Access</span>
-          <h3 id="pinModalTitle" class="serif-display" style="margin:2px 0 4px;font-size:1.18rem;">Enter 4-Digit Edit PIN</h3>
-          <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);">
-            Viewing is open to everyone. Enter the committee PIN to update T-shirt sizes and attendance in real time.
-          </p>
+    <div class="modal-box modal-sm animate-pop">
+      <div class="modal-header">
+        <div><span class="jubilee-kicker">Reunion Committee Access</span><h3 id="pinModalTitle">Administrator sign-in</h3></div>
+        <button id="closePinModalBtn" type="button" class="icon-close-btn" title="Close">×</button>
+      </div>
+      <p>Classmates can view without signing in. Only the authorized shared administrator account can edit.</p>
+      <form id="adminLoginForm">
+        <label for="adminEmail" class="field-label">Administrator email</label>
+        <input id="adminEmail" type="email" autocomplete="username" class="search-input" required>
+        <label for="adminPasscode" class="field-label" style="margin-top:12px">Shared administrator passcode</label>
+        <input id="adminPasscode" type="password" autocomplete="current-password" class="search-input" required>
+        <p id="pinErrorMsg" class="pin-error-msg" role="alert"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button id="cancelPinBtn" type="button" class="btn btn-outline">Cancel</button>
+          <button id="adminSignInBtn" type="submit" class="btn btn-primary">Sign in</button>
         </div>
-        <button id="closePinModalBtn" type="button" class="icon-close-btn" title="Close">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div id="pinDigitDisplay" class="pin-input-row" aria-label="PIN digits">
-        <div class="pin-digit-box"></div>
-        <div class="pin-digit-box"></div>
-        <div class="pin-digit-box"></div>
-        <div class="pin-digit-box"></div>
-      </div>
-
-      <p id="pinErrorMsg" class="pin-error-msg" role="alert"></p>
-
-      <div id="pinKeypadGrid" class="pin-keypad-grid" role="group" aria-label="PIN numeric keypad">
-        <button type="button" class="pin-key-btn" data-pin-key="1">1</button>
-        <button type="button" class="pin-key-btn" data-pin-key="2">2</button>
-        <button type="button" class="pin-key-btn" data-pin-key="3">3</button>
-        <button type="button" class="pin-key-btn" data-pin-key="4">4</button>
-        <button type="button" class="pin-key-btn" data-pin-key="5">5</button>
-        <button type="button" class="pin-key-btn" data-pin-key="6">6</button>
-        <button type="button" class="pin-key-btn" data-pin-key="7">7</button>
-        <button type="button" class="pin-key-btn" data-pin-key="8">8</button>
-        <button type="button" class="pin-key-btn" data-pin-key="9">9</button>
-        <button type="button" class="pin-key-btn action" data-pin-action="clear">Clear</button>
-        <button type="button" class="pin-key-btn" data-pin-key="0">0</button>
-        <button type="button" class="pin-key-btn action" data-pin-action="back">&larr;</button>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-        <button id="cancelPinBtn" type="button" class="btn btn-outline">Cancel</button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -2186,23 +2084,30 @@
 
   <script>
     // =========================================================================
-    // OPTIONAL PERMANENT CLOUD URL FOR GITHUB PAGES:
-    // Paste your Firebase Realtime Database URL below before uploading index.html
-    // to GitHub (e.g., "https://your-project-default-rtdb.firebaseio.com").
+    // Permanent Firebase project configuration for Golden SA 2027.
     // =========================================================================
-    const DEFAULT_FIREBASE_URL = "";
+    const DEFAULT_FIREBASE_URL = "https://goldensa2027-default-rtdb.firebaseio.com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1TGLhSaT2kffgf0nb9a8xJOwEJt15x6U",
+      authDomain: "goldensa2027.firebaseapp.com",
+      databaseURL: DEFAULT_FIREBASE_URL,
+      projectId: "goldensa2027",
+      storageBucket: "goldensa2027.firebasestorage.app",
+      messagingSenderId: "334873196967",
+      appId: "1:334873196967:web:ce0477dc15866c6d751e82"
+    };
+    const ADMIN_UID = 'CB55fPzhfAY2COestsCchWMuti33';
+    let auth, database, authSdk, dbSdk;
+    let cloudConnected = false, rosterReady = false, writeBusy = false, loginBusy = false;
+    let firebaseKeys = new Map();
+    let lastConfirmedRecords = null;
 
     // =========================================================================
     // 1. EXACT 164-RECORD DATASET
     // =========================================================================
     const INITIAL_GRADUATES = [{"no":1,"name":"Abaniel, Dolorita","size":"M","section":"Catleya","attending":"YES"},{"no":2,"name":"Abulag, Felix","size":"M","section":"Waling Waling","attending":"NO"},{"no":3,"name":"Abulag, Panfilo","size":"M","section":"Waling Waling","attending":"NO"},{"no":4,"name":"Acupan, Lucita","size":"M","section":"Catleya","attending":"YES"},{"no":5,"name":"Ambuyoc, Predesvinda","size":"M","section":"Catleya","attending":"YES"},{"no":6,"name":"Antiguo, Marialita","size":"M","section":"Catleya","attending":"NO"},{"no":7,"name":"Apan, Emilia","size":"M","section":"Catleya","attending":"YES"},{"no":8,"name":"Aspa, Mary Caroline \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":9,"name":"Atayan, Brenda","size":"M","section":"Waling Waling","attending":"YES"},{"no":10,"name":"Bada, Daniel","size":"2XL","section":"Mariposa","attending":"YES"},{"no":11,"name":"Bada, Whelma","size":"L","section":"Catleya","attending":"NO"},{"no":12,"name":"Bautista, Bobby Nelson \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":13,"name":"Bautista, Raquel","size":"S","section":"Mariposa","attending":"NO"},{"no":14,"name":"Bautista, Susan","size":"L","section":"Mariposa","attending":"NO"},{"no":15,"name":"Bayona, Melecio","size":"M","section":"Mariposa","attending":"NO"},{"no":16,"name":"Buno, Emerita","size":"N/A","section":"Waling Waling","attending":"NO"},{"no":17,"name":"Cabalbag, Rajewen","size":"L","section":"Mariposa","attending":"NO"},{"no":18,"name":"Castillones, Lorenzo","size":"XL","section":"Waling Waling","attending":"YES"},{"no":19,"name":"Castro, Prudencio","size":"XL","section":"Catleya","attending":"NO"},{"no":20,"name":"Cepra, Sergio \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":21,"name":"Conde, Fernando \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":22,"name":"Cruz, Elenita dela","size":"L","section":"Mariposa","attending":"YES"},{"no":23,"name":"Cruz, Fernandito dela \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":24,"name":"Dait, Ofelia","size":"M","section":"Waling Waling","attending":"NO"},{"no":25,"name":"Danago, Leon Jr.","size":"S","section":"Catleya","attending":"NO"},{"no":26,"name":"Data, Manuel","size":"L","section":"Catleya","attending":"NO"},{"no":27,"name":"Data, Rogelio","size":"L","section":"Catleya","attending":"YES"},{"no":28,"name":"Daysor, Danilo","size":"L","section":"Waling Waling","attending":"NO"},{"no":29,"name":"Dequiro, Paz","size":"M","section":"Catleya","attending":"NO"},{"no":30,"name":"Dumawing, Nelva","size":"S","section":"Catleya","attending":"YES"},{"no":31,"name":"Ebalobo, Gerry \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":32,"name":"Ebarle, Enrico \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":33,"name":"Eblacas, Susan","size":"L","section":"Waling Waling","attending":"YES"},{"no":34,"name":"Ecal, Agnes","size":"M","section":"Waling Waling","attending":"NO"},{"no":35,"name":"Echon, Eleanor","size":"S","section":"Mariposa","attending":"NO"},{"no":36,"name":"Echon, Meriam","size":"L","section":"Waling Waling","attending":"YES"},{"no":37,"name":"Eclarinal, Ali Jesus","size":"M","section":"Mariposa","attending":"NO"},{"no":38,"name":"Eclarinal, Ame","size":"2XL","section":"Mariposa","attending":"NO"},{"no":39,"name":"Eclarinal, Emerson","size":"S","section":"Mariposa","attending":"YES"},{"no":40,"name":"Eclarinal, Virgilio","size":"M","section":"Waling Waling","attending":"NO"},{"no":41,"name":"Eclevia, Diosdado","size":"S","section":"Waling Waling","attending":"YES"},{"no":42,"name":"Eder, Gilda","size":"L","section":"Catleya","attending":"NO"},{"no":43,"name":"Edillor, Ana","size":"M","section":"Catleya","attending":"NO"},{"no":44,"name":"Edillor, Remy","size":"2XL","section":"Waling Waling","attending":"YES"},{"no":45,"name":"Ednacot, Braulio","size":"S","section":"Waling Waling","attending":"YES"},{"no":46,"name":"Ednacot, Nancy","size":"M","section":"Waling Waling","attending":"NO"},{"no":47,"name":"Ednalaga, Elpidio","size":"S","section":"Waling Waling","attending":"YES"},{"no":48,"name":"Ednalaguim, John","size":"L","section":"Catleya","attending":"NO"},{"no":49,"name":"Ednalaguim, Renato","size":"M","section":"Catleya","attending":"NO"},{"no":50,"name":"Ednalig, Moises","size":"2XL","section":"Catleya","attending":"NO"},{"no":51,"name":"Ednilao, Orlino","size":"S","section":"Waling Waling","attending":"NO"},{"no":52,"name":"Edora, Agustin","size":"M","section":"Mariposa","attending":"YES"},{"no":53,"name":"Edora, Corazon \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":54,"name":"Edora, Franklin","size":"L","section":"Waling Waling","attending":"YES"},{"no":55,"name":"Edpalina, Alfredo \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":56,"name":"Edquiban, Belen","size":"M","section":"Waling Waling","attending":"YES"},{"no":57,"name":"Edquiban, Nicolas","size":"L","section":"Waling Waling","attending":"NO"},{"no":58,"name":"Edquiban, Zenia","size":"S","section":"Mariposa","attending":"YES"},{"no":59,"name":"Edu, Steve","size":"M","section":"Catleya","attending":"NO"},{"no":60,"name":"Eduagin, Nena","size":"L","section":"Waling Waling","attending":"NO"},{"no":61,"name":"Efe, Juletin","size":"S","section":"Catleya","attending":"NO"},{"no":62,"name":"Efe, Marites","size":"M","section":"Catleya","attending":"NO"},{"no":63,"name":"Egbalic, Aurora","size":"L","section":"Waling Waling","attending":"YES"},{"no":64,"name":"Egbalic, Ely","size":"2XL","section":"Mariposa","attending":"NO"},{"no":65,"name":"Egbalic, Rey","size":"M","section":"Catleya","attending":"YES"},{"no":66,"name":"Eguita, Albert","size":"XL","section":"Mariposa","attending":"YES"},{"no":67,"name":"Ejanda, Evangeline","size":"M","section":"Mariposa","attending":"NO"},{"no":68,"name":"Ejanda, Gregorio Jr.","size":"L","section":"Mariposa","attending":"YES"},{"no":69,"name":"Ejanda, Nerissa \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":70,"name":"Elacion, Marilyn","size":"L","section":"Waling Waling","attending":"YES"},{"no":71,"name":"Elad, Mario","size":"M","section":"Catleya","attending":"NO"},{"no":72,"name":"Elamparo, Edwin","size":"S","section":"Mariposa","attending":"YES"},{"no":73,"name":"Elamparo, Hector","size":"L","section":"Waling Waling","attending":"YES"},{"no":74,"name":"Elayba, Freddie","size":"M","section":"Catleya","attending":"YES"},{"no":75,"name":"Elayda, Nida","size":"S","section":"Waling Waling","attending":"NO"},{"no":76,"name":"Elbo, Reby","size":"L","section":"Catleya","attending":"YES"},{"no":77,"name":"Elemento, Marlyn \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":78,"name":"Elevado, Jaime Jr.","size":"L","section":"Waling Waling","attending":"YES"},{"no":79,"name":"Elgar, Luis Jr.","size":"L","section":"Waling Waling","attending":"NO"},{"no":80,"name":"Elgincolin, Don \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":81,"name":"Elicano, Liduvina","size":"2XL","section":"Mariposa","attending":"NO"},{"no":82,"name":"Empeno, Edgar","size":"L","section":"Mariposa","attending":"YES"},{"no":83,"name":"Empeno, Noly","size":"XL","section":"Mariposa","attending":"YES"},{"no":84,"name":"Ermita, Angelita \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":85,"name":"Ermita, Charito","size":"XL","section":"Mariposa","attending":"NO"},{"no":86,"name":"Ermita, Elizabeth \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":87,"name":"Ermita, Erna","size":"S","section":"Mariposa","attending":"YES"},{"no":88,"name":"Errazo, Sonny","size":"S","section":"Mariposa","attending":"YES"},{"no":89,"name":"Escala, Ofelia","size":"L","section":"Catleya","attending":"NO"},{"no":90,"name":"Escala, Roger","size":"M","section":"Catleya","attending":"NO"},{"no":91,"name":"Escalante, Alvin","size":"S","section":"Catleya","attending":"YES"},{"no":92,"name":"Escalante, Linda","size":"S","section":"Catleya","attending":"NO"},{"no":93,"name":"Esgasane, Esteban Jr.","size":"L","section":"Catleya","attending":"NO"},{"no":94,"name":"Esgasane, Marilyn","size":"M","section":"Waling Waling","attending":"YES"},{"no":95,"name":"Esman, Margie","size":"M","section":"Mariposa","attending":"NO"},{"no":96,"name":"Esmane, Arlene","size":"2XL","section":"Mariposa","attending":"YES"},{"no":97,"name":"Esmele, Honorato","size":"M","section":"Waling Waling","attending":"YES"},{"no":98,"name":"Estella, Apolonia","size":"M","section":"Waling Waling","attending":"NO"},{"no":99,"name":"Estrella, Fernando","size":"2XL","section":"Catleya","attending":"NO"},{"no":100,"name":"Fontillas, William \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":101,"name":"Garcia, Felizardo","size":"L","section":"Catleya","attending":"NO"},{"no":102,"name":"Gatdula, Samson","size":"M","section":"Waling Waling","attending":"YES"},{"no":103,"name":"Gatdula, Saul \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":104,"name":"Hao, Olivia","size":"L","section":"Waling Waling","attending":"YES"},{"no":105,"name":"Hermosilla, Juliet","size":"S","section":"Catleya","attending":"NO"},{"no":106,"name":"Isidro, Virgilio \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":107,"name":"Jose, Adelaida San \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":108,"name":"Jose, Lucia San","size":"M","section":"Catleya","attending":"NO"},{"no":109,"name":"Laigue, Juancho \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":110,"name":"Laigue, Renato","size":"L","section":"Waling Waling","attending":"NO"},{"no":111,"name":"Lantin, Mario","size":"L","section":"Waling Waling","attending":"YES"},{"no":112,"name":"Lastimosa, Jaime","size":"2XL","section":"Mariposa","attending":"NO"},{"no":113,"name":"Lim, Pepito \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":114,"name":"Lowe, Susan","size":"XL","section":"Mariposa","attending":"YES"},{"no":115,"name":"Maatubang, Arthur","size":"M","section":"Mariposa","attending":"NO"},{"no":116,"name":"Maatubang, Nestor","size":"S","section":"Mariposa","attending":"NO"},{"no":117,"name":"Maca, Leopoldo","size":"XL","section":"Waling Waling","attending":"YES"},{"no":118,"name":"Manzanero, Carina","size":"M","section":"Catleya","attending":"YES"},{"no":119,"name":"Maque, Rhodora","size":"S","section":"Waling Waling","attending":"YES"},{"no":120,"name":"Mara, Lourdes","size":"2XL","section":"Mariposa","attending":"YES"},{"no":121,"name":"Marcellana, Arnold \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":122,"name":"Mariano, Allan \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":123,"name":"Mariano, Violeta","size":"M","section":"Waling Waling","attending":"NO"},{"no":124,"name":"Martinez, Rhea","size":"L","section":"Mariposa","attending":"YES"},{"no":125,"name":"Mauricio, Josephine","size":"XL","section":"Mariposa","attending":"NO"},{"no":126,"name":"Medina, Stella","size":"M","section":"Catleya","attending":"NO"},{"no":127,"name":"Merete, Marilou","size":"L","section":"Waling Waling","attending":"YES"},{"no":128,"name":"Merino, Mario","size":"XL","section":"Mariposa","attending":"NO"},{"no":129,"name":"Miano, Gualberto \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":130,"name":"Minas, Joy","size":"L","section":"Waling Waling","attending":"NO"},{"no":131,"name":"Mizal, Nilda","size":"M","section":"Waling Waling","attending":"NO"},{"no":132,"name":"Mojica, Letecia","size":"L","section":"Catleya","attending":"NO"},{"no":133,"name":"Mojica, Lovigyn \u2020","size":"\u2020","section":"Waling Waling","attending":"\u2020"},{"no":134,"name":"Moya, Madelyn","size":"L","section":"Catleya","attending":"NO"},{"no":135,"name":"Necesito, Orlando","size":"S","section":"Mariposa","attending":"NO"},{"no":136,"name":"Nelmida, Armando","size":"N/A","section":"Catleya","attending":"YES"},{"no":137,"name":"Ortin, Jovy \u2020","size":"\u2020","section":"Mariposa","attending":"\u2020"},{"no":138,"name":"Pascual, Edgar","size":"L","section":"Catleya","attending":"YES"},{"no":139,"name":"Pascual, Julian Jr.","size":"XL","section":"Mariposa","attending":"YES"},{"no":140,"name":"Penaso, Josephine","size":"M","section":"Catleya","attending":"YES"},{"no":141,"name":"Peralta, Edna","size":"L","section":"Catleya","attending":"NO"},{"no":142,"name":"Pulido, Modesto","size":"XL","section":"Catleya","attending":"YES"},{"no":143,"name":"Quilon, Olivia \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":144,"name":"Reluao, Jovita","size":"L","section":"Waling Waling","attending":"YES"},{"no":145,"name":"Reyes, Anacleto","size":"XL","section":"Catleya","attending":"NO"},{"no":146,"name":"Reyes, Nerza delos","size":"M","section":"Catleya","attending":"NO"},{"no":147,"name":"Reyes, Teddy delos","size":"L","section":"Catleya","attending":"YES"},{"no":148,"name":"Rivera, Diosdado","size":"S","section":"Mariposa","attending":"YES"},{"no":149,"name":"Rivera, Edwin","size":"M","section":"Mariposa","attending":"NO"},{"no":150,"name":"Rosa, Delia dela","size":"M","section":"Waling Waling","attending":"YES"},{"no":151,"name":"Ruiz, Rodolfo","size":"L","section":"Waling Waling","attending":"NO"},{"no":152,"name":"Santos, Edna","size":"S","section":"Waling Waling","attending":"YES"},{"no":153,"name":"Segovia, Norma","size":"M","section":"Waling Waling","attending":"NO"},{"no":154,"name":"Solovioff, Janet","size":"L","section":"Mariposa","attending":"YES"},{"no":155,"name":"Tamoria, Cynthia","size":"L","section":"Mariposa","attending":"YES"},{"no":156,"name":"Tanguilig, Elena","size":"S","section":"Mariposa","attending":"NO"},{"no":157,"name":"Tawatao, Bueno","size":"M","section":"Mariposa","attending":"YES"},{"no":158,"name":"Tolentino, Ronald \u2020","size":"\u2020","section":"Catleya","attending":"\u2020"},{"no":159,"name":"Umayam, Emmanuel","size":"L","section":"Waling Waling","attending":"NO"},{"no":160,"name":"Valdez, Amado Jr.","size":"XL","section":"Mariposa","attending":"NO"},{"no":161,"name":"Valdez, Renato","size":"L","section":"Catleya","attending":"NO"},{"no":162,"name":"Vizcarra, Consuelo","size":"M","section":"Waling Waling","attending":"NO"},{"no":163,"name":"Yamamoto, Midel","size":"L","section":"Catleya","attending":"YES"},{"no":164,"name":"Yap, Rowena","size":"M","section":"Mariposa","attending":"YES"}];
 
-    const STORAGE_KEY = 'golden_reunion_roster_v6';
-    const FIREBASE_URL_STORAGE_KEY = 'golden_reunion_firebase_url_v6';
-    const CLOUD_BANNER_DISMISSED_KEY = 'golden_reunion_cloud_banner_dismissed';
-    const CHANNEL_NAME = 'reunion_50th_graduates_sync_v6';
-    const PIN_SESSION_KEY = 'reunion_50th_pin_unlocked';
-    const COMMITTEE_PIN = '2727';
+    const STORAGE_KEY = 'golden_reunion_confirmed_roster_v7';
     const SECTION_ORDER = ['Mariposa', 'Catleya', 'Waling Waling'];
     const TSHIRT_SIZES = ['S', 'M', 'L', 'XL', '2XL', 'N/A'];
     const TALLY_COLUMNS = ['S', 'M', 'L', 'XL', '2XL', 'N/A', '†'];
@@ -2252,77 +2157,7 @@
       statusFilter: 'ALL',
       tallyScope: 'YES',
       isUnlocked: false,
-      pinBuffer: '',
-      pendingAction: null,
-      firebaseBaseUrl: '',
-      isSavingCloud: false,
-      pollTimer: null,
-      lastCloudJson: ''
     };
-
-    let broadcastChannel = null;
-
-    function sanitizeFirebaseBaseUrl(rawUrl) {
-      if (!rawUrl) return '';
-      let trimmed = String(rawUrl).trim();
-      if (!trimmed) return '';
-      // Remove trailing slashes or accidental /graduates.json suffix
-      trimmed = trimmed.replace(/\/graduates\.json\/?$/i, '');
-      trimmed = trimmed.replace(/\/+$/, '');
-      if (!/^https?:\/\//i.test(trimmed)) {
-        trimmed = 'https://' + trimmed;
-      }
-      return trimmed;
-    }
-
-    function resolveInitialFirebaseUrl() {
-      // 1. Check URL query parameter (?db=https://...)
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const queryDb = params.get('db');
-        if (queryDb) {
-          const cleanQueryDb = sanitizeFirebaseBaseUrl(queryDb);
-          if (cleanQueryDb) {
-            try {
-              window.localStorage.setItem(FIREBASE_URL_STORAGE_KEY, cleanQueryDb);
-            } catch (e) {}
-            return cleanQueryDb;
-          }
-        }
-      } catch (e) {}
-
-      // 2. Check hardcoded DEFAULT_FIREBASE_URL
-      if (DEFAULT_FIREBASE_URL && DEFAULT_FIREBASE_URL.trim()) {
-        return sanitizeFirebaseBaseUrl(DEFAULT_FIREBASE_URL);
-      }
-
-      // 3. Check localStorage
-      try {
-        const stored = window.localStorage.getItem(FIREBASE_URL_STORAGE_KEY);
-        if (stored) return sanitizeFirebaseBaseUrl(stored);
-      } catch (e) {}
-
-      return '';
-    }
-
-    function loadPinSession() {
-      try {
-        return window.sessionStorage.getItem(PIN_SESSION_KEY) === 'true';
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function savePinSession(unlocked) {
-      state.isUnlocked = unlocked;
-      try {
-        if (unlocked) {
-          window.sessionStorage.setItem(PIN_SESSION_KEY, 'true');
-        } else {
-          window.sessionStorage.removeItem(PIN_SESSION_KEY);
-        }
-      } catch (e) {}
-    }
 
     function loadLocalBackup() {
       try {
@@ -2381,30 +2216,9 @@
       } else if (mode === 'syncing') {
         text.textContent = 'Syncing...';
       } else if (mode === 'setup') {
-        text.textContent = 'Setup Cloud URL';
+        text.textContent = 'Connecting to cloud…';
       } else {
         text.textContent = 'Offline Backup';
-      }
-    }
-
-    function updateCloudBannerVisibility() {
-      const banner = document.getElementById('cloudSetupBanner');
-      if (!banner) return;
-
-      if (state.firebaseBaseUrl) {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      let dismissed = false;
-      try {
-        dismissed = window.sessionStorage.getItem(CLOUD_BANNER_DISMISSED_KEY) === 'true';
-      } catch (e) {}
-
-      if (dismissed) {
-        banner.classList.add('hidden');
-      } else {
-        banner.classList.remove('hidden');
       }
     }
 
@@ -2424,299 +2238,148 @@
     }
 
     // =========================================================================
-    // 3. FIREBASE REALTIME DATABASE REST API SYNC + MULTI-TAB SYNC
+    // 3. FIREBASE AUTHENTICATION AND REALTIME DATABASE LISTENERS
     // =========================================================================
-    function initLocalTabSync() {
-      try {
-        if ('BroadcastChannel' in window) {
-          broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
-          broadcastChannel.onmessage = (event) => {
-            if (event && event.data && event.data.type === 'ROSTER_UPDATED') {
-              state.graduates = loadLocalBackup();
-              renderAll();
-            }
-          };
-        }
-      } catch (e) {}
-
-      window.addEventListener('storage', (e) => {
-        if (e.key === STORAGE_KEY && e.newValue) {
-          try {
-            const parsed = JSON.parse(e.newValue);
-            if (Array.isArray(parsed) && parsed.length === INITIAL_GRADUATES.length) {
-              state.graduates = parsed.map(normalizeRecord);
-              renderAll();
-            }
-          } catch (err) {}
-        }
-      });
+    function updateCloudStatus() {
+      if (writeBusy) setCloudSyncStatus('syncing', 'Saving to cloud…');
+      else if (cloudConnected && rosterReady) setCloudSyncStatus('live', 'Cloud Connected • Live');
+      else setCloudSyncStatus('offline', 'Offline / waiting for cloud');
     }
 
-    function broadcastLocalUpdate() {
-      saveLocalBackup();
+    // Cloud is authoritative; never seed from a browser or overwrite the entire roster on load.
+    async function startCloud() {
+      setCloudSyncStatus('syncing', 'Connecting Cloud…');
       try {
-        if (broadcastChannel) {
-          broadcastChannel.postMessage({ type: 'ROSTER_UPDATED' });
-        }
-      } catch (e) {}
-    }
-
-    function parseFirebaseGraduatesPayload(payload) {
-      if (!payload) return null;
-      const rawArray = Array.isArray(payload) ? payload : Object.values(payload);
-      const validItems = rawArray.filter(item => item && typeof item.no !== 'undefined');
-      if (validItems.length === 0) return null;
-
-      const byNo = new Map();
-      validItems.forEach(item => {
-        const clean = normalizeRecord(item);
-        byNo.set(clean.no, clean);
-      });
-
-      return INITIAL_GRADUATES.map(base => {
-        const found = byNo.get(base.no);
-        return found ? found : normalizeRecord(base);
-      });
-    }
-
-    async function fetchCloudRoster(isInitialLoad) {
-      if (!state.firebaseBaseUrl || state.isSavingCloud) return;
-
-      const endpoint = `${state.firebaseBaseUrl}/graduates.json`;
-      try {
-        if (isInitialLoad) {
-          setCloudSyncStatus('syncing', 'Connecting Cloud...');
-        }
-
-        const res = await fetch(endpoint, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const data = await res.json();
-
-        if (data === null) {
-          // First-time run: seed Firebase with the initial 164 records
-          await pushCloudRoster(true);
-          return;
-        }
-
-        const merged = parseFirebaseGraduatesPayload(data);
-        if (merged) {
-          const serialized = JSON.stringify(merged);
-          if (serialized !== state.lastCloudJson) {
-            state.lastCloudJson = serialized;
-            state.graduates = merged;
-            saveLocalBackup();
-            renderAll();
-          }
-          setCloudSyncStatus('live', 'Cloud Connected • Live');
-        }
-      } catch (err) {
-        console.warn('Cloud fetch fallback to offline backup:', err);
-        setCloudSyncStatus('offline', 'Offline Backup');
-      }
-    }
-
-    async function pushCloudRoster(isSeed) {
-      broadcastLocalUpdate();
-      if (!state.firebaseBaseUrl) {
-        setCloudSyncStatus('setup', 'Setup Cloud URL');
-        return;
-      }
-
-      const graduatesEndpoint = `${state.firebaseBaseUrl}/graduates.json`;
-      const timestampEndpoint = `${state.firebaseBaseUrl}/lastUpdated.json`;
-
-      state.isSavingCloud = true;
-      setCloudSyncStatus('syncing', isSeed ? 'Initializing Cloud...' : 'Syncing...');
-
-      try {
-        const cleanPayload = state.graduates.map(normalizeRecord);
-        const serialized = JSON.stringify(cleanPayload);
-
-        const res = await fetch(graduatesEndpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: serialized
+        const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+        const [appSdk, a, d] = await Promise.all([
+          import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-database.js')
+        ]);
+        authSdk = a; dbSdk = d;
+        const app = appSdk.initializeApp(firebaseConfig);
+        auth = a.initializeAuth(app, {persistence: a.browserSessionPersistence});
+        database = d.getDatabase(app);
+        a.onAuthStateChanged(auth, user => {
+          state.isUnlocked = user?.uid === ADMIN_UID;
+          if (user && !state.isUnlocked) a.signOut(auth).catch(()=>{});
+          renderPinLockState(); renderDetailCard();
         });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        state.lastCloudJson = serialized;
-
-        // Update lastUpdated timestamp in Firebase
-        fetch(timestampEndpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(new Date().toISOString())
-        }).catch(() => {});
-
-        setCloudSyncStatus('live', 'Cloud Synced • Live');
+        d.onValue(d.ref(database, '.info/connected'), snap => {
+          cloudConnected = snap.val() === true;
+          if (!cloudConnected) rosterReady = false;
+          updateCloudStatus();
+        });
+        const receiveRoster = snap => {
+          const data = snap.val();
+          const keys = new Map();
+          const records = new Map();
+          for (const [key, raw] of Object.entries(data || {})) {
+            if (!raw || !INITIAL_MAP.has(Number(raw.no))) continue;
+            const no = Number(raw.no);
+            if (keys.has(no)) { rosterReady=false; updateCloudStatus(); return; }
+            keys.set(no, key); records.set(no, normalizeRecord(raw));
+          }
+          if (records.size !== INITIAL_MAP.size) {
+            rosterReady = false;
+            setCloudSyncStatus('offline', 'Cloud roster incomplete');
+            return;
+          }
+          firebaseKeys = keys;
+          state.graduates = INITIAL_GRADUATES.map(g => records.get(g.no));
+          rosterReady = true;
+          if (!writeBusy) { lastConfirmedRecords = state.graduates.map(normalizeRecord); saveLocalBackup(); }
+          renderAll();
+          if (!document.getElementById('tallyModal').classList.contains('hidden')) renderTallyModal();
+          updateCloudStatus();
+        };
+        d.onValue(d.ref(database, 'graduates'), receiveRoster, () => {
+          rosterReady = false; updateCloudStatus();
+          showToast('Cannot read cloud roster. Check Firebase rules.', 'warning');
+        });
+        // Recheck the server after reconnect: a value listener may not emit if data is unchanged.
+        d.onValue(d.ref(database, '.info/connected'), async snap => {
+          if (snap.val() !== true) return;
+          try { const current = await d.get(d.ref(database, 'graduates'));
+            if (cloudConnected && !writeBusy) receiveRoster(current);
+          } catch (_) { rosterReady=false; updateCloudStatus(); }
+        });
       } catch (err) {
-        console.error('Cloud save failed:', err);
-        setCloudSyncStatus('offline', 'Offline Backup');
-        showToast('Saved locally (check Firebase URL or internet connection)', 'warning');
-      } finally {
-        state.isSavingCloud = false;
+        console.error('Firebase initialization failed', err);
+        setCloudSyncStatus('offline', 'Cloud unavailable • view only');
       }
     }
 
-    function startCloudPolling() {
-      if (state.pollTimer) {
-        clearInterval(state.pollTimer);
-        state.pollTimer = null;
-      }
-      if (!state.firebaseBaseUrl) {
-        setCloudSyncStatus('setup', 'Setup Cloud URL');
+    async function saveCloudFields(changes, message) {
+      if (!state.isUnlocked || auth?.currentUser?.uid !== ADMIN_UID || !cloudConnected || !rosterReady || writeBusy) {
+        showToast('Editing requires administrator sign-in and a live cloud connection.', 'warning');
         return;
       }
-
-      fetchCloudRoster(true);
-      state.pollTimer = setInterval(() => {
-        fetchCloudRoster(false);
-      }, 4000);
-    }
-
-    // =========================================================================
-    // 4. CLOUD CONFIG MODAL HANDLERS
-    // =========================================================================
-    function openCloudConfigModal() {
-      const input = document.getElementById('firebaseUrlInput');
-      const statusMsg = document.getElementById('cloudConfigStatusMsg');
-      input.value = state.firebaseBaseUrl || '';
-      statusMsg.textContent = state.firebaseBaseUrl
-        ? `Currently connected to: ${state.firebaseBaseUrl}`
-        : 'Paste your Firebase Realtime Database URL to sync across all friends.';
-      document.getElementById('cloudConfigModal').classList.remove('hidden');
-    }
-
-    function closeCloudConfigModal() {
-      document.getElementById('cloudConfigModal').classList.add('hidden');
-    }
-
-    async function saveFirebaseUrlFromModal() {
-      const input = document.getElementById('firebaseUrlInput');
-      const cleaned = sanitizeFirebaseBaseUrl(input.value);
-      state.firebaseBaseUrl = cleaned;
-
-      try {
-        if (cleaned) {
-          window.localStorage.setItem(FIREBASE_URL_STORAGE_KEY, cleaned);
-        } else {
-          window.localStorage.removeItem(FIREBASE_URL_STORAGE_KEY);
+      const patch = {};
+      for (const {no, fields} of changes) {
+        const key = firebaseKeys.get(no);
+        if (key === undefined) { showToast('Cloud record missing; no changes sent.', 'warning'); return; }
+        for (const [field, value] of Object.entries(fields)) {
+          patch['graduates/'+key+'/'+field] = value;
         }
-      } catch (e) {}
-
-      updateCloudBannerVisibility();
-      closeCloudConfigModal();
-
-      if (cleaned) {
-        startCloudPolling();
-        showToast('Connected to Firebase Realtime Database!', 'success');
-      } else {
-        if (state.pollTimer) clearInterval(state.pollTimer);
-        setCloudSyncStatus('setup', 'Setup Cloud URL');
-        showToast('Cloud URL cleared (using local storage)', 'info');
       }
+      patch.lastUpdated = new Date().toISOString();
+      writeBusy = true; updateCloudStatus();
+      try {
+        await dbSdk.update(dbSdk.ref(database), patch);
+        lastConfirmedRecords = state.graduates.map(normalizeRecord);
+        saveLocalBackup();
+        showToast(message, 'success');
+      } catch (err) {
+        console.error('Cloud save rejected', err);
+        if (lastConfirmedRecords) state.graduates = lastConfirmedRecords.map(normalizeRecord);
+        renderAll();
+        showToast('Cloud save failed. Your change was not confirmed.', 'warning');
+      } finally { writeBusy=false; updateCloudStatus(); }
     }
 
-    function disconnectFirebaseUrl() {
-      document.getElementById('firebaseUrlInput').value = '';
-      saveFirebaseUrlFromModal();
-    }
-
-    // =========================================================================
-    // 5. PIN 2727 UNLOCK & LOCK WORKFLOW
-    // =========================================================================
-    function openPinModal(pendingActionCallback) {
-      state.pinBuffer = '';
-      state.pendingAction = typeof pendingActionCallback === 'function' ? pendingActionCallback : null;
+    function openPinModal() {
       document.getElementById('pinErrorMsg').textContent = '';
-      renderPinDigits();
+      document.getElementById('adminPasscode').value = '';
       document.getElementById('pinModal').classList.remove('hidden');
+      document.getElementById('adminEmail').focus();
     }
-
     function closePinModal() {
-      state.pinBuffer = '';
-      state.pendingAction = null;
+      if(loginBusy) return;
+      document.getElementById('adminPasscode').value = '';
       document.getElementById('pinModal').classList.add('hidden');
     }
-
-    function renderPinDigits() {
-      const boxes = document.querySelectorAll('#pinDigitDisplay .pin-digit-box');
-      boxes.forEach((box, idx) => {
-        const ch = state.pinBuffer[idx];
-        if (ch) {
-          box.textContent = '•';
-          box.classList.add('filled');
-        } else {
-          box.textContent = '';
-          box.classList.remove('filled');
+    async function signInAdmin(event) {
+      event.preventDefault();
+      if (loginBusy) return;
+      const error = document.getElementById('pinErrorMsg');
+      const btn = document.getElementById('adminSignInBtn');
+      if (!auth || !cloudConnected) { error.textContent = 'Cloud is not connected. Please try again.'; return; }
+      loginBusy=true; btn.disabled=true; error.textContent='';
+      try {
+        const credential = await authSdk.signInWithEmailAndPassword(auth, document.getElementById('adminEmail').value.trim(), document.getElementById('adminPasscode').value);
+        if (credential.user.uid !== ADMIN_UID) {
+          await authSdk.signOut(auth);
+          throw new Error('Unauthorized account');
         }
-      });
-    }
-
-    function handlePinDigitInput(digit) {
-      if (state.pinBuffer.length >= 4) return;
-      state.pinBuffer += String(digit);
-      document.getElementById('pinErrorMsg').textContent = '';
-      renderPinDigits();
-
-      if (state.pinBuffer.length === 4) {
-        if (state.pinBuffer === COMMITTEE_PIN) {
-          savePinSession(true);
-          const actionToRun = state.pendingAction;
-          closePinModal();
-          renderPinLockState();
-          renderDetailCard();
-          showToast('Editing unlocked for this session!', 'success');
-          if (actionToRun) {
-            actionToRun();
-          }
-        } else {
-          const modalBox = document.getElementById('pinModalBox');
-          modalBox.classList.remove('animate-shake');
-          void modalBox.offsetWidth;
-          modalBox.classList.add('animate-shake');
-          document.getElementById('pinErrorMsg').textContent =
-            'Incorrect PIN. Please enter the 4-digit reunion committee code.';
-          setTimeout(() => {
-            state.pinBuffer = '';
-            renderPinDigits();
-          }, 380);
-        }
+        state.isUnlocked=true;
+        renderPinLockState(); renderDetailCard();
+        showToast('Administrator editing unlocked.', 'success');
+        document.getElementById('pinModal').classList.add('hidden');
+      } catch (err) {
+        error.textContent = 'Sign-in failed. Check your administrator email and passcode, or try again later.';
+      } finally {
+        document.getElementById('adminPasscode').value='';
+        loginBusy=false; btn.disabled=false;
       }
     }
-
-    function handlePinBackspace() {
-      if (state.pinBuffer.length === 0) return;
-      state.pinBuffer = state.pinBuffer.slice(0, -1);
-      document.getElementById('pinErrorMsg').textContent = '';
-      renderPinDigits();
+    async function lockEditingSession() {
+      state.isUnlocked=false; renderPinLockState(); renderDetailCard();
+      try { await authSdk.signOut(auth); showToast('Signed out. View-only mode.', 'info'); }
+      catch (_) { showToast('Sign-out could not be confirmed. Please close this tab.', 'warning'); }
     }
-
-    function handlePinClear() {
-      state.pinBuffer = '';
-      document.getElementById('pinErrorMsg').textContent = '';
-      renderPinDigits();
-    }
-
-    function lockEditingSession() {
-      savePinSession(false);
-      renderPinLockState();
-      renderDetailCard();
-      showToast('Editing locked (View-Only Mode)', 'info');
-    }
-
     function requireUnlockedEdit(actionFn) {
-      if (state.isUnlocked) {
-        actionFn();
-      } else {
-        openPinModal(actionFn);
-      }
+      if (!state.isUnlocked) { openPinModal(); return; }
+      if (!cloudConnected || !rosterReady || writeBusy) { showToast('Wait for cloud connection or current save to finish.', 'warning'); return; }
+      actionFn();
     }
 
     function renderPinLockState() {
@@ -2729,12 +2392,12 @@
         btn.classList.remove('locked');
         btn.classList.add('unlocked');
         btn.title = 'Click to lock editing again';
-        label.textContent = 'Unlocked (PIN 2727) • Lock';
+        label.textContent = 'Administrator • Sign out';
         icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />`;
       } else {
         btn.classList.remove('unlocked');
         btn.classList.add('locked');
-        btn.title = 'Unlock editing with Committee PIN';
+        btn.title = 'Administrator sign-in';
         label.textContent = 'Locked (View Only) — Unlock';
         icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`;
       }
@@ -2775,64 +2438,20 @@
     }
 
     function updateGraduateField(field, value) {
-      if (state.selectedGraduateNo === null) return;
       const grad = state.graduates.find(g => g.no === state.selectedGraduateNo);
-      if (!grad) return;
-
-      if (hasCrossSymbol(grad)) {
-        grad.size = '†';
-        grad.attending = '†';
-        renderDetailCard();
-        return;
-      }
-
-      requireUnlockedEdit(() => {
-        if (grad[field] === value) return;
-        grad[field] = value;
-
-        renderHeaderStats();
-        renderAttendingOverview();
-        renderSectionControls();
-        renderSectionSummaryBar();
-        renderGraduateList();
-        renderDetailCard();
-
-        pushCloudRoster(false);
-
-        const label = field === 'size' ? 'T-Shirt Size' : 'Attendance';
-        showToast(`Updated ${grad.name}: ${label} → ${value}`, 'success');
-      });
+      if (!grad || hasCrossSymbol(grad) || grad[field] === value) return;
+      if (!(field === 'size' && TSHIRT_SIZES.includes(value)) && !(field === 'attending' && ['YES','NO'].includes(value))) return;
+      requireUnlockedEdit(() => saveCloudFields([{no:grad.no, fields:{[field]:value}}], 'Change saved to cloud.'));
     }
-
     function undoSelectedGraduate() {
-      if (state.selectedGraduateNo === null) return;
-      const idx = state.graduates.findIndex(g => g.no === state.selectedGraduateNo);
       const orig = INITIAL_MAP.get(state.selectedGraduateNo);
-      if (idx === -1 || !orig) return;
-
-      requireUnlockedEdit(() => {
-        const reverted = normalizeRecord(orig);
-        state.graduates[idx] = reverted;
-
-        renderHeaderStats();
-        renderAttendingOverview();
-        renderSectionControls();
-        renderSectionSummaryBar();
-        renderGraduateList();
-        renderDetailCard();
-
-        pushCloudRoster(false);
-        showToast(`Reverted changes for ${orig.name}`, 'info');
-      });
+      if (!orig || hasCrossSymbol(orig)) return;
+      requireUnlockedEdit(() => saveCloudFields([{no:orig.no, fields:{size:orig.size,attending:orig.attending}}], 'Original values restored.'));
     }
-
     function resetAllChanges() {
       requireUnlockedEdit(() => {
-        state.graduates = INITIAL_GRADUATES.map(normalizeRecord);
         closeResetModal();
-        renderAll();
-        pushCloudRoster(false);
-        showToast('All changes reverted & synced', 'warning');
+        saveCloudFields([...INITIAL_MAP.values()].filter(g=>!hasCrossSymbol(g)).map(g=>({no:g.no,fields:{size:g.size,attending:g.attending}})), 'All attendance and size values reset.');
       });
     }
 
@@ -3060,7 +2679,6 @@
       if (isCross && (grad.size !== '†' || grad.attending !== '†')) {
         grad.size = '†';
         grad.attending = '†';
-        saveLocalBackup();
       }
 
       promptEl.classList.add('hidden');
@@ -3225,9 +2843,7 @@
     // =========================================================================
     function buildShareableUrl() {
       const url = new URL(window.location.href);
-      if (state.firebaseBaseUrl && state.firebaseBaseUrl !== sanitizeFirebaseBaseUrl(DEFAULT_FIREBASE_URL)) {
-        url.searchParams.set('db', state.firebaseBaseUrl);
-      }
+      url.search = ''; url.hash = '';
       return url.toString();
     }
 
@@ -3241,7 +2857,7 @@
         tempInput.setSelectionRange(0, 99999);
         document.execCommand('copy');
         document.body.removeChild(tempInput);
-        showToast('Shareable link copied! Share PIN 2727 with committee editors.', 'success');
+        showToast('Shareable view-only link copied!', 'success');
       } catch (e) {
         showToast('Copy the URL from your browser address bar to share.', 'info');
       }
@@ -3344,31 +2960,10 @@
     }
 
     function initApp() {
-      state.isUnlocked = loadPinSession();
+      state.isUnlocked = false;
       state.graduates = loadLocalBackup();
-      state.firebaseBaseUrl = resolveInitialFirebaseUrl();
-
-      updateCloudBannerVisibility();
       renderAll();
-      initLocalTabSync();
-      startCloudPolling();
-
-      // Cloud Config modal triggers
-      document.getElementById('openCloudConfigBtn').addEventListener('click', openCloudConfigModal);
-      document.getElementById('bannerConfigureCloudBtn').addEventListener('click', openCloudConfigModal);
-      document.getElementById('dismissCloudBannerBtn').addEventListener('click', () => {
-        try {
-          window.sessionStorage.setItem(CLOUD_BANNER_DISMISSED_KEY, 'true');
-        } catch (e) {}
-        updateCloudBannerVisibility();
-      });
-      document.getElementById('closeCloudConfigBtn').addEventListener('click', closeCloudConfigModal);
-      document.getElementById('cancelCloudConfigBtn').addEventListener('click', closeCloudConfigModal);
-      document.getElementById('saveFirebaseUrlBtn').addEventListener('click', saveFirebaseUrlFromModal);
-      document.getElementById('clearFirebaseUrlBtn').addEventListener('click', disconnectFirebaseUrl);
-      document.getElementById('cloudConfigModal').addEventListener('click', e => {
-        if (e.target === e.currentTarget) closeCloudConfigModal();
-      });
+      startCloud();
 
       // PIN Lock / Unlock Header Button & Detail Unlock Button
       document.getElementById('pinLockToggleBtn').addEventListener('click', () => {
@@ -3383,21 +2978,7 @@
         openPinModal();
       });
 
-      // PIN Modal Keypad & Buttons
-      document.getElementById('pinKeypadGrid').addEventListener('click', e => {
-        const keyBtn = e.target.closest('button[data-pin-key]');
-        if (keyBtn) {
-          handlePinDigitInput(keyBtn.getAttribute('data-pin-key'));
-          return;
-        }
-        const actionBtn = e.target.closest('button[data-pin-action]');
-        if (actionBtn) {
-          const action = actionBtn.getAttribute('data-pin-action');
-          if (action === 'clear') handlePinClear();
-          if (action === 'back') handlePinBackspace();
-        }
-      });
-
+      document.getElementById('adminLoginForm').addEventListener('submit', signInAdmin);
       document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
       document.getElementById('cancelPinBtn').addEventListener('click', closePinModal);
       document.getElementById('pinModal').addEventListener('click', e => {
@@ -3520,26 +3101,10 @@
         if (e.target === e.currentTarget) closeResetModal();
       });
 
-      // Keyboard support (Escape & PIN digits)
       document.addEventListener('keydown', e => {
-        const pinModalOpen = !document.getElementById('pinModal').classList.contains('hidden');
-        if (pinModalOpen) {
-          if (e.key >= '0' && e.key <= '9') {
-            e.preventDefault();
-            handlePinDigitInput(e.key);
-          } else if (e.key === 'Backspace') {
-            e.preventDefault();
-            handlePinBackspace();
-          } else if (e.key === 'Escape') {
-            e.preventDefault();
-            closePinModal();
-          }
-          return;
-        }
-
         if (e.key === 'Escape') {
-          if (!document.getElementById('cloudConfigModal').classList.contains('hidden')) {
-            closeCloudConfigModal();
+          if (!document.getElementById('pinModal').classList.contains('hidden')) {
+            closePinModal();
           } else if (!document.getElementById('tallyModal').classList.contains('hidden')) {
             closeTallyModal();
           } else if (!document.getElementById('resetModal').classList.contains('hidden')) {
