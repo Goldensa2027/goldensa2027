@@ -1197,6 +1197,59 @@
       color: var(--gold-700);
     }
 
+    .shirt-size-row, .pickup-control {
+      display: flex;
+      align-items: center;
+    }
+    .shirt-size-row {
+      flex-wrap: wrap;
+      gap: 3px 12px;
+    }
+    .pickup-control {
+      gap: 3px;
+      font-size: .81rem;
+      color: #191919;
+      font-weight: 600;
+    }
+    .pickup-button {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 40px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .pickup-button:disabled { cursor: default; opacity: 1; }
+    .pickup-button:focus-visible { outline: 3px solid var(--gold-700); outline-offset: 1px; }
+    .pickup-mark {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #111;
+      border-radius: 2px;
+      background: #fff;
+    }
+    .pickup-mark::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: #dc2626;
+      border-radius: 50%;
+    }
+    .pickup-button[aria-pressed="true"] .pickup-mark::before {
+      width: 7px;
+      height: 13px;
+      background: transparent;
+      border: solid #15803d;
+      border-width: 0 3px 3px 0;
+      border-radius: 0;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .pickup-button:not(:disabled):hover .pickup-mark { background: var(--gold-100); }
     .snapshot-att-badge {
       display: inline-flex;
       align-items: center;
@@ -1954,7 +2007,15 @@
               </div>
               <div class="snapshot-box">
                 <span class="snapshot-label">Current T-Shirt Size</span>
-                <span id="detailCurrentSizeDisplay" class="snapshot-size-val">M</span>
+                <div class="shirt-size-row">
+                  <span id="detailCurrentSizeDisplay" class="snapshot-size-val">M</span>
+                  <div id="pickupControl" class="pickup-control hidden">
+                    <button id="pickupButton" type="button" class="pickup-button" aria-pressed="false" aria-label="T-shirt received" disabled>
+                      <span class="pickup-mark" aria-hidden="true"></span>
+                    </button>
+                    <span>Received</span>
+                  </div>
+                </div>
               </div>
               <div class="snapshot-box">
                 <span class="snapshot-label">Current Attendance</span>
@@ -2158,7 +2219,8 @@
         name: String(rec.name || ''),
         size: String(rec.size || 'N/A'),
         section: String(rec.section || ''),
-        attending: String(rec.attending || 'NO')
+        attending: String(rec.attending || 'NO'),
+        received: rec.received === true
       };
 
       if (hasCrossSymbol(clean)) {
@@ -2275,6 +2337,7 @@
     // 3. FIREBASE AUTHENTICATION AND REALTIME DATABASE LISTENERS
     // =========================================================================
     function updateCloudStatus() {
+      renderPickupStatus();
       if (writeBusy) setCloudSyncStatus('syncing', 'Saving to cloud…');
       else if (cloudConnected && rosterReady) setCloudSyncStatus('live', 'Cloud Connected • Live');
       else setCloudSyncStatus('offline', 'Offline / waiting for cloud');
@@ -2314,6 +2377,7 @@
           }
           if (records.size !== INITIAL_MAP.size) {
             rosterReady = false;
+            renderPickupStatus();
             setCloudSyncStatus('offline', 'Cloud roster incomplete');
             return;
           }
@@ -2472,6 +2536,37 @@
       renderDetailCard();
     }
 
+    // Pickup is independent of attendance, shirt-size edits and roster resets.
+    function hasSubmittedSize(grad) {
+      return !!grad && !hasCrossSymbol(grad) && SUBMITTED_SIZES.includes(grad.size);
+    }
+
+    function renderPickupStatus() {
+      const grad = state.graduates.find(g => g.no === state.selectedGraduateNo);
+      const control = document.getElementById('pickupControl');
+      const button = document.getElementById('pickupButton');
+      const eligible = hasSubmittedSize(grad);
+      const received = eligible && grad.received === true;
+      const admin = state.isUnlocked && auth?.currentUser?.uid === ADMIN_UID;
+      control.classList.toggle('hidden', !eligible);
+      button.disabled = !eligible || !admin || !cloudConnected || !rosterReady || writeBusy;
+      button.setAttribute('aria-pressed', String(received));
+      const status = received ? 'T-shirt picked up' : 'T-shirt not yet picked up';
+      const hint = !admin ? 'Administrator sign-in required to change' :
+        writeBusy ? 'Saving…' : !cloudConnected || !rosterReady ? 'Waiting for cloud connection' :
+        received ? 'Click to undo pickup' : 'Click to mark as received';
+      control.title = status + ' — ' + hint;
+    }
+
+    function togglePickup() {
+      const grad = state.graduates.find(g => g.no === state.selectedGraduateNo);
+      if (!hasSubmittedSize(grad) || !state.isUnlocked || auth?.currentUser?.uid !== ADMIN_UID ||
+          !cloudConnected || !rosterReady || writeBusy) return;
+      const received = !grad.received;
+      return saveCloudFields([{no: grad.no, fields: {received}}],
+        received ? 'T-shirt marked as received.' : 'T-shirt marked as not yet picked up.');
+    }
+
     function updateGraduateField(field, value) {
       const grad = state.graduates.find(g => g.no === state.selectedGraduateNo);
       if (!grad || hasCrossSymbol(grad) || grad[field] === value) return;
@@ -2498,7 +2593,7 @@
     }
 
     function isNonAttendingWithSize(g) {
-      return !hasCrossSymbol(g) && g.attending === 'NO' && SUBMITTED_SIZES.includes(g.size);
+      return g.attending === 'NO' && hasSubmittedSize(g);
     }
 
     function getSectionCounts(sectionName) {
@@ -2751,6 +2846,7 @@
 
       document.getElementById('detailNameHeading').textContent = grad.name;
       document.getElementById('detailCurrentSizeDisplay').textContent = grad.size;
+      renderPickupStatus();
 
       const attDisplay = document.getElementById('detailCurrentAttendanceDisplay');
       attDisplay.textContent = grad.attending;
@@ -3150,6 +3246,8 @@
         if (!btn) return;
         updateGraduateField('size', btn.getAttribute('data-set-size'));
       });
+
+      document.getElementById('pickupButton').addEventListener('click', togglePickup);
 
       // Detail card actions
       document.getElementById('undoGraduateBtn').addEventListener('click', undoSelectedGraduate);
